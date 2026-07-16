@@ -14,7 +14,7 @@ dependencies = [
     "langchain-mcp-adapters>=0.2.2",
     "langchain-openai>=1.2.0",
     "langgraph>=1.1.9",
-    "mcp>=1.27.0",
+    "mcp>=1.28.1",
     "python-dotenv>=1.2.2",
     "rich>=15.0.0",
 ]
