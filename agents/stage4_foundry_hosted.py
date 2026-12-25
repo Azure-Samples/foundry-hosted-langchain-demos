@@ -135,7 +135,8 @@ async def _build_agent():
         api_key=_token_provider,
         model=MODEL_DEPLOYMENT_NAME,
         use_responses_api=True,
-        streaming=True,
+        # The vendored host expects complete tool calls with a name and arguments.
+        disable_streaming="tool_calling",
     )
 
     return create_agent(model=llm, tools=all_tools, system_prompt=SYSTEM_PROMPT)

@@ -2,7 +2,7 @@
 
 requiredVersions:
     extensions:
-        azure.ai.agents: '>=0.1.0-preview'
+        azure.ai.agents: '>=1.5.0'
 name: ai-foundry-starter-basic
 services:
     hosted-langchain-agent:
@@ -11,24 +11,44 @@ services:
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-            startupCommand: python stage4_foundry_hosted.py
+        startupCommand: python stage4_foundry_hosted.py
+        kind: hosted
+        name: hosted-langchain-agent
+        container:
+            resources:
+                cpu: "1"
+                memory: 2Gi
+        protocols:
+            - protocol: responses
+              version: 1.0.0
+        environmentVariables:
+            - name: AZURE_AI_MODEL_DEPLOYMENT_NAME
+              value: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
+            - name: CUSTOM_FOUNDRY_AGENT_TOOLBOX_NAME
+              value: hr-agent-tools
+            - name: AZURE_AI_SEARCH_SERVICE_ENDPOINT
+              value: ${AZURE_AI_SEARCH_SERVICE_ENDPOINT}
+            - name: AZURE_AI_SEARCH_KNOWLEDGE_BASE_NAME
+              value: zava-company-kb
     hosted-langgraph-workflow:
         project: ./workflows
         host: azure.ai.agent
         language: docker
         docker:
             remoteBuild: true
-        config:
-            container:
-                resources:
-                    cpu: "1"
-                    memory: 2Gi
-            startupCommand: python stage3_foundry_hosted_as_agent.py
+        startupCommand: python stage3_foundry_hosted_as_agent.py
+        kind: hosted
+        name: hosted-langgraph-workflow
+        container:
+            resources:
+                cpu: "1"
+                memory: 2Gi
+        protocols:
+            - protocol: responses
+              version: 1.0.0
+        environmentVariables:
+            - name: AZURE_AI_MODEL_DEPLOYMENT_NAME
+              value: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
 infra:
     provider: bicep
     path: ./infra
@@ -60,13 +80,15 @@ hooks:
             shell: pwsh
             run: |
                 Write-Host "Copying shared vendor/ into service directories..."
-                Copy-Item -Recurse -Force vendor agents\vendor
-                Copy-Item -Recurse -Force vendor workflows\vendor
+                New-Item -ItemType Directory -Force agents/vendor, workflows/vendor | Out-Null
+                Copy-Item -Recurse -Force vendor/* agents/vendor/
+                Copy-Item -Recurse -Force vendor/* workflows/vendor/
         posix:
             name: prepackage
             kind: sh
             shell: sh
             run: |
                 echo "Copying shared vendor/ into service directories..."
-                cp -r vendor/ agents/vendor/
-                cp -r vendor/ workflows/vendor/
+                mkdir -p agents/vendor workflows/vendor
+                cp -R vendor/. agents/vendor/
+                cp -R vendor/. workflows/vendor/

@@ -12,7 +12,7 @@ SEARCH_SCOPE="/subscriptions/${AZURE_SUBSCRIPTION_ID}/resourceGroups/${AZURE_RES
 
 SERVICES="hosted-langchain-agent hosted-langgraph-workflow"
 for SERVICE in $SERVICES; do
-    AGENT_PRINCIPAL_ID=$(azd ai agent show "$SERVICE" 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin)['instance_identity']['principal_id'])" 2>/dev/null || true)
+    AGENT_PRINCIPAL_ID=$(azd ai agent show "$SERVICE" --output json 2>/dev/null | python3 -c "import sys,json; print(json.load(sys.stdin)['instance_identity']['principal_id'])" 2>/dev/null || true)
 
     if [ -z "$AGENT_PRINCIPAL_ID" ]; then
         echo "Could not retrieve identity for $SERVICE. Skipping."

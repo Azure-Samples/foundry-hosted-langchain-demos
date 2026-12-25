@@ -57,16 +57,17 @@ uv sync
 
 ### Run the hosted agent locally
 
-Start the local hosted-agent server:
+Copy the shared hosting runtime and start the local hosted-agent server:
 
 ```bash
-azd ai agent run
+azd hooks run prepackage
+azd ai agent run hosted-langchain-agent
 ```
 
 Invoke the agent from another terminal:
 
 ```bash
-azd ai agent invoke --local "What benefits are there, and when do I need to enroll by?"
+azd ai agent invoke hosted-langchain-agent --local "What benefits are there, and when do I need to enroll by?"
 ```
 
 ### Run the staged demos
