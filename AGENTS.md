@@ -36,11 +36,11 @@ Reference:
 
 **Reserved prefixes:** The hosted agent platform reserves the `FOUNDRY_*` and `AGENT_*`
 environment variable prefixes. Do not use these prefixes for custom variables in
-`agent.yaml` — the deploy will fail with `invalid_payload`. If you need a custom variable
+`azure.yaml` — the deploy will fail with `invalid_payload`. If you need a custom variable
 that references a Foundry concept, use a different prefix (e.g., `CUSTOM_FOUNDRY_AGENT_TOOLBOX_NAME`).
 
 **Auto-injected variables:** The platform automatically injects these variables into the
-container at runtime — do **not** set them in `agent.yaml`:
+container at runtime — do **not** set them in `azure.yaml`:
 
 - `FOUNDRY_PROJECT_ENDPOINT` — the Foundry project endpoint
 - `APPLICATIONINSIGHTS_CONNECTION_STRING` — the App Insights connection string for tracing

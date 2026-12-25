@@ -10,7 +10,7 @@ $searchScope = "/subscriptions/$env:AZURE_SUBSCRIPTION_ID/resourceGroups/$env:AZ
 $services = @("hosted-langchain-agent", "hosted-langgraph-workflow")
 foreach ($service in $services) {
     try {
-        $agentJson = azd ai agent show $service 2>$null | ConvertFrom-Json
+        $agentJson = azd ai agent show $service --output json 2>$null | ConvertFrom-Json
         $agentPrincipalId = $agentJson.instance_identity.principal_id
     } catch {
         $agentPrincipalId = $null

@@ -25,7 +25,6 @@ import os
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from dotenv import load_dotenv
 from langchain_azure_ai.callbacks.tracers import enable_auto_tracing
-from langchain_core.messages import AIMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, MessagesState, StateGraph
 
@@ -76,7 +75,8 @@ async def writer(state: MessagesState) -> MessagesState:
             {"role": "user", "content": user_text},
         ]
     )
-    return {"messages": [AIMessage(content=response.content)]}
+    # Preserve the message ID so LangGraph can deduplicate streamed output.
+    return {"messages": [response]}
 
 
 async def formatter(state: MessagesState) -> MessagesState:
@@ -96,7 +96,7 @@ async def formatter(state: MessagesState) -> MessagesState:
             {"role": "user", "content": previous_output},
         ]
     )
-    return {"messages": [AIMessage(content=response.content)]}
+    return {"messages": [response]}
 
 
 graph = (
